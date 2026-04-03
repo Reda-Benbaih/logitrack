@@ -9,9 +9,9 @@ import lombok.*;
 public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Integer id;
     private String name;
     private String category;
     private double price;
-    private int quantityStock;
+    private Integer quantityStock;
 }

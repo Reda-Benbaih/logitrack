@@ -4,6 +4,7 @@ import com.example.demo.entities.Order;
 import com.example.demo.entities.OrderLine;
 import com.example.demo.entities.status;
 import com.example.demo.services.OrderService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,9 +13,10 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/orders")
+@RequiredArgsConstructor
 public class OrderController {
-    @Autowired
-    private OrderService orderService;
+
+    private final OrderService orderService;
 
     @PostMapping
     public Order createOrder(@RequestBody Order order) {
@@ -25,7 +27,7 @@ public class OrderController {
     public OrderLine addProductToOrder(
             @PathVariable int orderId,
             @RequestBody Map<String, Integer> payload) {
-        // Le payload attend : {"productId": 1, "quantity": 5}
+
         return orderService.addProductToOrder(
                 orderId,
                 payload.get("productId"),

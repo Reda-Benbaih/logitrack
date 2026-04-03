@@ -23,7 +23,7 @@ public class OrderService {
         Order order = orderRepository.findById(orderId).orElseThrow();
         Product product = productRepository.findById(productId).orElseThrow();
 
-        // Logique métier : Vérifier et mettre à jour le stock
+
         if (product.getQuantityStock() >= quantity) {
             product.setQuantityStock(product.getQuantityStock() - quantity);
             productRepository.save(product);
@@ -34,7 +34,7 @@ public class OrderService {
             line.setQuantity(quantity);
             return orderLineRepository.save(line);
         }
-        return null; // Ou lever une exception personnalisée
+        return null;
     }
 
     public List<Order> getAllOrders() {

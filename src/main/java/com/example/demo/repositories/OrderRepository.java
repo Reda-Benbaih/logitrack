@@ -1,8 +1,8 @@
 package com.example.demo.repositories;
 
-import com.example.demo.entities.Order;
-import com.example.demo.entities.Product;
-import com.example.demo.entities.Status;
+import com.example.demo.model.Order;
+import com.example.demo.model.Product;
+import com.example.demo.model.Status;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

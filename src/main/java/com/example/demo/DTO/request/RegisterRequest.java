@@ -1,6 +1,6 @@
-package com.example.demo.DTO;
+package com.example.demo.DTO.request;
 
-import com.example.demo.entities.Role;
+import com.example.demo.model.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

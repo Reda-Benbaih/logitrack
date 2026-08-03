@@ -1,7 +1,5 @@
-package com.example.demo.DTO;
+package com.example.demo.DTO.response;
 
-import com.example.demo.entities.Order;
-import com.example.demo.entities.Product;
 import lombok.*;
 
 import java.util.List;
@@ -17,7 +15,7 @@ public class DashboardStats {
     private long pendingOrdersCount;
     private long shippedOrdersCount;
     private long deliveredOrdersCount;
-    private List<Product> lowStockProducts;
-    private Product topProduct;
-    private List<Order> recentOrders;
+    private List<ProductResponseDTO> lowStockProducts;
+    private ProductResponseDTO topProduct;
+    private List<OrderResponseDTO> recentOrders;
 }

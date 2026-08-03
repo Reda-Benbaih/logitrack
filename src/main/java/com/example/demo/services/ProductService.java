@@ -1,6 +1,9 @@
 package com.example.demo.services;
 
-import com.example.demo.entities.Product;
+import com.example.demo.DTO.request.ProductRequestDTO;
+import com.example.demo.DTO.response.ProductResponseDTO;
+import com.example.demo.mapper.ProductMapper;
+import com.example.demo.model.Product;
 import com.example.demo.repositories.ProductRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -14,29 +17,34 @@ public class ProductService {
     @Autowired
     private ProductRepository productRepository;
 
-    public Product saveProduct(Product product) {
-        return productRepository.save(product);
+    @Autowired
+    private ProductMapper productMapper;
+
+    public ProductResponseDTO saveProduct(ProductRequestDTO request) {
+        Product product = productMapper.toEntity(request);
+        Product savedProduct = productRepository.save(product);
+        return productMapper.toDTO(savedProduct);
     }
 
-    public Product updateProduct(int id, Product productDetails) {
+    public ProductResponseDTO updateProduct(int id, ProductRequestDTO request) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Produit non trouvé avec l'id : " + id));
-        product.setName(productDetails.getName());
-        product.setCategory(productDetails.getCategory());
-        product.setPrice(productDetails.getPrice());
-        product.setQuantityStock(productDetails.getQuantityStock());
-        return productRepository.save(product);
+        productMapper.updateEntityFromDTO(request, product);
+        Product savedProduct = productRepository.save(product);
+        return productMapper.toDTO(savedProduct);
     }
 
-    public List<Product> getAllProductsList() {
-        return productRepository.findAll();
+    public Page<ProductResponseDTO> getAllProducts(Pageable pageable) {
+        return productRepository.findAll(pageable).map(productMapper::toDTO);
     }
 
-    public Page<Product> getAllProducts(Pageable pageable) {
-        return productRepository.findAll(pageable);
+    public ProductResponseDTO getProductById(int id) {
+        return productRepository.findById(id)
+                .map(productMapper::toDTO)
+                .orElse(null);
     }
 
-    public Product getProductById(int id) {
+    public Product getProductEntityById(int id) {
         return productRepository.findById(id).orElse(null);
     }
 
@@ -44,27 +52,29 @@ public class ProductService {
         productRepository.deleteById(id);
     }
 
-    public Page<Product> searchProductsByName(String name, Pageable pageable) {
-        return productRepository.findByNameContainingIgnoreCase(name, pageable);
+    public Page<ProductResponseDTO> searchProductsByName(String name, Pageable pageable) {
+        return productRepository.findByNameContainingIgnoreCase(name, pageable).map(productMapper::toDTO);
     }
 
-    public Page<Product> getProductsByCategory(String category, Pageable pageable) {
-        return productRepository.findByCategoryContainingIgnoreCase(category, pageable);
+    public Page<ProductResponseDTO> getProductsByCategory(String category, Pageable pageable) {
+        return productRepository.findByCategoryContainingIgnoreCase(category, pageable).map(productMapper::toDTO);
     }
 
-    public Page<Product> getProductsByPriceLowerThan(double price, Pageable pageable) {
-        return productRepository.findByPriceLessThanEqual(price, pageable);
+    public Page<ProductResponseDTO> getProductsByPriceLowerThan(double price, Pageable pageable) {
+        return productRepository.findByPriceLessThanEqual(price, pageable).map(productMapper::toDTO);
     }
 
-    public Page<Product> getProductsByCategoryAndPrice(String category, double maxPrice, Pageable pageable) {
-        return productRepository.findByCategoryContainingIgnoreCaseAndPriceLessThanEqual(category, maxPrice, pageable);
+    public Page<ProductResponseDTO> getProductsByCategoryAndPrice(String category, double maxPrice, Pageable pageable) {
+        return productRepository.findByCategoryContainingIgnoreCaseAndPriceLessThanEqual(category, maxPrice, pageable).map(productMapper::toDTO);
     }
 
-    public Page<Product> getLowStockProducts(Pageable pageable) {
-        return productRepository.findLowStockProducts(10, pageable);
+    public Page<ProductResponseDTO> getLowStockProducts(Pageable pageable) {
+        return productRepository.findLowStockProducts(10, pageable).map(productMapper::toDTO);
     }
 
-    public List<Product> getLowStockProductsList() {
-        return productRepository.findLowStockProductsList(10);
+    public List<ProductResponseDTO> getLowStockProductsList() {
+        return productRepository.findLowStockProductsList(10).stream()
+                .map(productMapper::toDTO)
+                .toList();
     }
 }

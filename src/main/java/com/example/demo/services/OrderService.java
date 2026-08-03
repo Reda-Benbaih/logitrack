@@ -1,6 +1,13 @@
 package com.example.demo.services;
 
-import com.example.demo.entities.*;
+import com.example.demo.DTO.request.OrderLineRequestDTO;
+import com.example.demo.DTO.request.OrderRequestDTO;
+import com.example.demo.DTO.response.OrderLineResponseDTO;
+import com.example.demo.DTO.response.OrderResponseDTO;
+import com.example.demo.DTO.response.ProductResponseDTO;
+import com.example.demo.mapper.OrderMapper;
+import com.example.demo.mapper.ProductMapper;
+import com.example.demo.model.*;
 import com.example.demo.repositories.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -10,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -21,42 +29,53 @@ public class OrderService {
     private OrderLineRepository orderLineRepository;
     @Autowired
     private ProductRepository productRepository;
+    @Autowired
+    private ClientRepository clientRepository;
 
-    public Order createOrder(Order order) {
-        if (order.getDateCommande() == null) {
-            order.setDateCommande(LocalDate.now());
-        }
-        if (order.getStatus() == null) {
-            order.setStatus(Status.EN_ATTENTE);
-        }
+    @Autowired
+    private OrderMapper orderMapper;
 
-        // Save the order details first
+    @Autowired
+    private ProductMapper productMapper;
+
+    public OrderResponseDTO createOrder(OrderRequestDTO request) {
+        Client client = clientRepository.findById(request.getClientId())
+                .orElseThrow(() -> new RuntimeException("Client non trouvé avec l'id : " + request.getClientId()));
+
+        Order order = new Order();
+        order.setClient(client);
+        order.setDateCommande(request.getDateCommande() != null ? request.getDateCommande() : LocalDate.now());
+        order.setStatus(request.getStatus() != null ? request.getStatus() : Status.EN_ATTENTE);
+
         Order savedOrder = orderRepository.save(order);
+        List<OrderLine> savedLines = new ArrayList<>();
 
-        // Process order lines if any are provided in the payload
-        if (order.getOrderLines() != null && !order.getOrderLines().isEmpty()) {
-            for (OrderLine line : order.getOrderLines()) {
-                Product product = productRepository.findById(line.getProduct().getId())
-                        .orElseThrow(() -> new RuntimeException("Produit non trouvé avec l'id : " + line.getProduct().getId()));
+        if (request.getOrderLines() != null && !request.getOrderLines().isEmpty()) {
+            for (OrderLineRequestDTO lineDTO : request.getOrderLines()) {
+                Product product = productRepository.findById(lineDTO.getProductId())
+                        .orElseThrow(() -> new RuntimeException("Produit non trouvé avec l'id : " + lineDTO.getProductId()));
 
-                if (product.getQuantityStock() < line.getQuantity()) {
+                if (product.getQuantityStock() < lineDTO.getQuantity()) {
                     throw new RuntimeException("Stock insuffisant pour le produit: " + product.getName() 
                             + " (Disponible: " + product.getQuantityStock() + ")");
                 }
 
-                // Decrement stock
-                product.setQuantityStock(product.getQuantityStock() - line.getQuantity());
+                product.setQuantityStock(product.getQuantityStock() - lineDTO.getQuantity());
                 productRepository.save(product);
 
+                OrderLine line = new OrderLine();
                 line.setOrder(savedOrder);
                 line.setProduct(product);
-                orderLineRepository.save(line);
+                line.setQuantity(lineDTO.getQuantity());
+
+                savedLines.add(orderLineRepository.save(line));
             }
         }
-        return savedOrder;
+        savedOrder.setOrderLines(savedLines);
+        return orderMapper.toDTO(savedOrder);
     }
 
-    public OrderLine addProductToOrder(int orderId, int productId, int quantity) {
+    public OrderLineResponseDTO addProductToOrder(int orderId, int productId, int quantity) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new RuntimeException("Commande non trouvée avec l'id : " + orderId));
         Product product = productRepository.findById(productId)
@@ -70,49 +89,46 @@ public class OrderService {
             line.setOrder(order);
             line.setProduct(product);
             line.setQuantity(quantity);
-            return orderLineRepository.save(line);
+
+            OrderLine savedLine = orderLineRepository.save(line);
+            return orderMapper.toDTO(savedLine);
         } else {
             throw new RuntimeException("Stock insuffisant pour le produit: " + product.getName());
         }
     }
 
-    public List<Order> getAllOrdersList() {
-        return orderRepository.findAll();
+    public Page<OrderResponseDTO> getAllOrders(Pageable pageable) {
+        return orderRepository.findAll(pageable).map(orderMapper::toDTO);
     }
 
-    public Page<Order> getAllOrders(Pageable pageable) {
-        return orderRepository.findAll(pageable);
+    public OrderResponseDTO getOrderById(int id) {
+        return orderRepository.findById(id)
+                .map(orderMapper::toDTO)
+                .orElse(null);
     }
 
-    public Order getOrderById(int id) {
-        return orderRepository.findById(id).orElse(null);
-    }
-
-    public Order updateStatus(int id, Status newStatus) {
+    public OrderResponseDTO updateStatus(int id, Status newStatus) {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Commande non trouvée avec l'id : " + id));
         order.setStatus(newStatus);
-        return orderRepository.save(order);
+        Order savedOrder = orderRepository.save(order);
+        return orderMapper.toDTO(savedOrder);
     }
 
-    public Page<Order> getOrdersByClient(int clientId, Pageable pageable) {
-        return orderRepository.findByClientId(clientId, pageable);
+    public Page<OrderResponseDTO> getOrdersByClient(int clientId, Pageable pageable) {
+        return orderRepository.findByClientId(clientId, pageable).map(orderMapper::toDTO);
     }
 
-    public Page<Order> getOrdersByStatus(Status status, Pageable pageable) {
-        return orderRepository.findByStatus(status, pageable);
-    }
-
-    public List<Order> getOrdersByClientList(int clientId) {
-        return orderRepository.findByClientId(clientId);
+    public Page<OrderResponseDTO> getOrdersByStatus(Status status, Pageable pageable) {
+        return orderRepository.findByStatus(status, pageable).map(orderMapper::toDTO);
     }
 
     public long getTotalOrdersCount() {
         return orderRepository.countTotalOrders();
     }
 
-    public Product getTopProduct() {
+    public ProductResponseDTO getTopProduct() {
         List<Product> topProducts = orderRepository.findTopProducts(PageRequest.of(0, 1));
-        return topProducts.isEmpty() ? null : topProducts.get(0);
+        return topProducts.isEmpty() ? null : productMapper.toDTO(topProducts.get(0));
     }
 }

@@ -1,0 +1,5 @@
+Place your custom Spring Security and JWT filters/configurations here.
+For example, you can implement:
+- SecurityConfig.java
+- JwtAuthenticationFilter.java
+- UserDetailsService / UserInfoService.java

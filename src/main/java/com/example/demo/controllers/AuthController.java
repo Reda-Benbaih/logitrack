@@ -1,10 +1,10 @@
 package com.example.demo.controllers;
 
-import com.example.demo.DTO.AuthResponse;
-import com.example.demo.DTO.LoginRequest;
-import com.example.demo.DTO.RegisterRequest;
-import com.example.demo.DTO.UserResponse;
-import com.example.demo.entities.User;
+import com.example.demo.DTO.request.LoginRequest;
+import com.example.demo.DTO.request.RegisterRequest;
+import com.example.demo.DTO.response.AuthResponse;
+import com.example.demo.DTO.response.UserResponse;
+import com.example.demo.model.User;
 import com.example.demo.services.JwtService;
 import com.example.demo.services.UserService;
 import jakarta.validation.Valid;
@@ -30,29 +30,17 @@ public class AuthController {
                     .body("Un utilisateur avec cet email existe déjà.");
         }
 
-        User user = User.builder()
-                .nom(request.getNom())
-                .prenom(request.getPrenom())
-                .email(request.getEmail())
-                .password(request.getPassword())
-                .role(request.getRole())
-                .build();
+        UserResponse userResponse = userService.saveUser(request);
 
-        User savedUser = userService.saveUser(user);
+        User savedUser = userService.getUserEntityByEmail(request.getEmail())
+                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé après création."));
+
         String token = jwtService.generateToken(savedUser);
-
-        UserResponse userResponse = UserResponse.builder()
-                .id(savedUser.getId())
-                .nom(savedUser.getNom())
-                .prenom(savedUser.getPrenom())
-                .email(savedUser.getEmail())
-                .role(savedUser.getRole())
-                .build();
 
         AuthResponse authResponse = AuthResponse.builder()
                 .token(token)
                 .user(userResponse)
-                .role(savedUser.getRole())
+                .role(userResponse.getRole())
                 .build();
 
         return ResponseEntity.status(HttpStatus.CREATED).body(authResponse);
@@ -60,7 +48,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request) {
-        User user = userService.getUserByEmail(request.getEmail()).orElse(null);
+        User user = userService.getUserEntityByEmail(request.getEmail()).orElse(null);
 
         if (user == null || !userService.checkPassword(request.getPassword(), user.getPassword())) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)

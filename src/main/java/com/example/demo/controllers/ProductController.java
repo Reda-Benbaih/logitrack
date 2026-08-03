@@ -1,7 +1,9 @@
 package com.example.demo.controllers;
 
-import com.example.demo.entities.Product;
+import com.example.demo.DTO.request.ProductRequestDTO;
+import com.example.demo.DTO.response.ProductResponseDTO;
 import com.example.demo.services.ProductService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -19,19 +21,19 @@ public class ProductController {
     private ProductService productService;
 
     @PostMapping
-    public ResponseEntity<Product> addProduct(@RequestBody Product product) {
-        Product savedProduct = productService.saveProduct(product);
+    public ResponseEntity<ProductResponseDTO> addProduct(@Valid @RequestBody ProductRequestDTO product) {
+        ProductResponseDTO savedProduct = productService.saveProduct(product);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedProduct);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Product> updateProduct(@PathVariable int id, @RequestBody Product product) {
-        Product updatedProduct = productService.updateProduct(id, product);
+    public ResponseEntity<ProductResponseDTO> updateProduct(@PathVariable int id, @Valid @RequestBody ProductRequestDTO product) {
+        ProductResponseDTO updatedProduct = productService.updateProduct(id, product);
         return ResponseEntity.ok(updatedProduct);
     }
 
     @GetMapping
-    public ResponseEntity<Page<Product>> getAllProducts(
+    public ResponseEntity<Page<ProductResponseDTO>> getAllProducts(
             @RequestParam(required = false) String name,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) Double maxPrice,
@@ -44,7 +46,7 @@ public class ProductController {
         Sort sort = Sort.by(direction.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC, sortBy);
         Pageable pageable = PageRequest.of(page, size, sort);
 
-        Page<Product> products;
+        Page<ProductResponseDTO> products;
 
         if (lowStock) {
             products = productService.getLowStockProducts(pageable);
@@ -64,8 +66,8 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Product> getProduct(@PathVariable int id) {
-        Product product = productService.getProductById(id);
+    public ResponseEntity<ProductResponseDTO> getProduct(@PathVariable int id) {
+        ProductResponseDTO product = productService.getProductById(id);
         if (product == null) {
             return ResponseEntity.notFound().build();
         }
@@ -79,7 +81,7 @@ public class ProductController {
     }
 
     @GetMapping("/category/{category}")
-    public ResponseEntity<Page<Product>> getByCategory(
+    public ResponseEntity<Page<ProductResponseDTO>> getByCategory(
             @PathVariable String category,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
@@ -92,7 +94,7 @@ public class ProductController {
     }
 
     @GetMapping("/price/{price}")
-    public ResponseEntity<Page<Product>> getByPriceLowerThan(
+    public ResponseEntity<Page<ProductResponseDTO>> getByPriceLowerThan(
             @PathVariable double price,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
@@ -105,7 +107,7 @@ public class ProductController {
     }
 
     @GetMapping("/low-stock")
-    public ResponseEntity<Page<Product>> getLowStock(
+    public ResponseEntity<Page<ProductResponseDTO>> getLowStock(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "id") String sortBy,

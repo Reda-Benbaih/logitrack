@@ -1,6 +1,9 @@
 package com.example.demo.services;
 
-import com.example.demo.entities.User;
+import com.example.demo.DTO.request.RegisterRequest;
+import com.example.demo.DTO.response.UserResponse;
+import com.example.demo.mapper.UserMapper;
+import com.example.demo.model.User;
 import com.example.demo.repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -15,35 +18,44 @@ public class UserService {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private UserMapper userMapper;
+
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    public User saveUser(User user) {
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
-        return userRepository.save(user);
+    public UserResponse saveUser(RegisterRequest request) {
+        User user = userMapper.toEntity(request);
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        User savedUser = userRepository.save(user);
+        return userMapper.toDTO(savedUser);
     }
 
-    public User updateUser(int id, User userDetails) {
+    public UserResponse updateUser(int id, RegisterRequest request) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé avec l'id : " + id));
-        user.setNom(userDetails.getNom());
-        user.setPrenom(userDetails.getPrenom());
-        user.setEmail(userDetails.getEmail());
-        user.setRole(userDetails.getRole());
-        if (userDetails.getPassword() != null && !userDetails.getPassword().trim().isEmpty()) {
-            user.setPassword(passwordEncoder.encode(userDetails.getPassword()));
+
+        user.setNom(request.getNom());
+        user.setPrenom(request.getPrenom());
+        user.setEmail(request.getEmail());
+        user.setRole(request.getRole());
+
+        if (request.getPassword() != null && !request.getPassword().trim().isEmpty()) {
+            user.setPassword(passwordEncoder.encode(request.getPassword()));
         }
-        return userRepository.save(user);
+
+        User savedUser = userRepository.save(user);
+        return userMapper.toDTO(savedUser);
     }
 
-    public Page<User> getAllUsers(Pageable pageable) {
-        return userRepository.findAll(pageable);
+    public Page<UserResponse> getAllUsers(Pageable pageable) {
+        return userRepository.findAll(pageable).map(userMapper::toDTO);
     }
 
-    public Optional<User> getUserById(int id) {
-        return userRepository.findById(id);
+    public Optional<UserResponse> getUserById(int id) {
+        return userRepository.findById(id).map(userMapper::toDTO);
     }
 
-    public Optional<User> getUserByEmail(String email) {
+    public Optional<User> getUserEntityByEmail(String email) {
         return userRepository.findByEmail(email);
     }
 

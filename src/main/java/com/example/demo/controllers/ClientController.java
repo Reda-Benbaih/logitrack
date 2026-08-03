@@ -1,7 +1,9 @@
 package com.example.demo.controllers;
 
-import com.example.demo.entities.Client;
+import com.example.demo.DTO.request.ClientRequestDTO;
+import com.example.demo.DTO.response.ClientResponseDTO;
 import com.example.demo.services.ClientService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -19,13 +21,13 @@ public class ClientController {
     private ClientService clientService;
 
     @PostMapping
-    public ResponseEntity<Client> addClient(@RequestBody Client client) {
-        Client savedClient = clientService.saveClient(client);
+    public ResponseEntity<ClientResponseDTO> addClient(@Valid @RequestBody ClientRequestDTO client) {
+        ClientResponseDTO savedClient = clientService.saveClient(client);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedClient);
     }
 
     @GetMapping
-    public ResponseEntity<Page<Client>> getAllClients(
+    public ResponseEntity<Page<ClientResponseDTO>> getAllClients(
             @RequestParam(required = false) String name,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
@@ -35,7 +37,7 @@ public class ClientController {
         Sort sort = Sort.by(direction.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC, sortBy);
         Pageable pageable = PageRequest.of(page, size, sort);
 
-        Page<Client> clients;
+        Page<ClientResponseDTO> clients;
         if (name != null && !name.trim().isEmpty()) {
             clients = clientService.searchClientsByName(name, pageable);
         } else {
@@ -46,8 +48,8 @@ public class ClientController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Client> getClient(@PathVariable int id) {
-        Client client = clientService.getClientById(id);
+    public ResponseEntity<ClientResponseDTO> getClient(@PathVariable int id) {
+        ClientResponseDTO client = clientService.getClientById(id);
         if (client == null) {
             return ResponseEntity.notFound().build();
         }
@@ -55,8 +57,8 @@ public class ClientController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Client> updateClient(@PathVariable int id, @RequestBody Client client) {
-        Client updatedClient = clientService.updateClient(id, client);
+    public ResponseEntity<ClientResponseDTO> updateClient(@PathVariable int id, @Valid @RequestBody ClientRequestDTO client) {
+        ClientResponseDTO updatedClient = clientService.updateClient(id, client);
         return ResponseEntity.ok(updatedClient);
     }
 

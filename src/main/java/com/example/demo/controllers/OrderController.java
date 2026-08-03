@@ -1,9 +1,11 @@
 package com.example.demo.controllers;
 
-import com.example.demo.entities.Order;
-import com.example.demo.entities.OrderLine;
-import com.example.demo.entities.Status;
+import com.example.demo.DTO.request.OrderRequestDTO;
+import com.example.demo.DTO.response.OrderLineResponseDTO;
+import com.example.demo.DTO.response.OrderResponseDTO;
+import com.example.demo.model.Status;
 import com.example.demo.services.OrderService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -23,16 +25,16 @@ public class OrderController {
     private OrderService orderService;
 
     @PostMapping
-    public ResponseEntity<Order> createOrder(@RequestBody Order order) {
-        Order savedOrder = orderService.createOrder(order);
+    public ResponseEntity<OrderResponseDTO> createOrder(@Valid @RequestBody OrderRequestDTO order) {
+        OrderResponseDTO savedOrder = orderService.createOrder(order);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedOrder);
     }
 
     @PostMapping("/{orderId}/products")
-    public ResponseEntity<OrderLine> addProductToOrder(
+    public ResponseEntity<OrderLineResponseDTO> addProductToOrder(
             @PathVariable int orderId,
             @RequestBody Map<String, Integer> payload) {
-        OrderLine line = orderService.addProductToOrder(
+        OrderLineResponseDTO line = orderService.addProductToOrder(
                 orderId,
                 payload.get("productId"),
                 payload.get("quantity")
@@ -41,7 +43,7 @@ public class OrderController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<Order>> getAllOrders(
+    public ResponseEntity<Page<OrderResponseDTO>> getAllOrders(
             @RequestParam(required = false) Integer clientId,
             @RequestParam(required = false) String status,
             @RequestParam(defaultValue = "0") int page,
@@ -52,7 +54,7 @@ public class OrderController {
         Sort sort = Sort.by(direction.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC, sortBy);
         Pageable pageable = PageRequest.of(page, size, sort);
 
-        Page<Order> orders;
+        Page<OrderResponseDTO> orders;
 
         if (clientId != null) {
             orders = orderService.getOrdersByClient(clientId, pageable);
@@ -67,8 +69,8 @@ public class OrderController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Order> getOrder(@PathVariable int id) {
-        Order order = orderService.getOrderById(id);
+    public ResponseEntity<OrderResponseDTO> getOrder(@PathVariable int id) {
+        OrderResponseDTO order = orderService.getOrderById(id);
         if (order == null) {
             return ResponseEntity.notFound().build();
         }
@@ -76,16 +78,16 @@ public class OrderController {
     }
 
     @PutMapping("/{id}/status")
-    public ResponseEntity<Order> updateStatus(
+    public ResponseEntity<OrderResponseDTO> updateStatus(
             @PathVariable int id,
             @RequestBody Map<String, String> payload) {
         Status newStatus = Status.valueOf(payload.get("status").toUpperCase().trim());
-        Order updatedOrder = orderService.updateStatus(id, newStatus);
+        OrderResponseDTO updatedOrder = orderService.updateStatus(id, newStatus);
         return ResponseEntity.ok(updatedOrder);
     }
 
     @GetMapping("/client/{clientId}")
-    public ResponseEntity<Page<Order>> getOrdersByClient(
+    public ResponseEntity<Page<OrderResponseDTO>> getOrdersByClient(
             @PathVariable int clientId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,

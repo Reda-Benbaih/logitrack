@@ -1,9 +1,12 @@
 package com.example.demo.services;
 
-import com.example.demo.DTO.DashboardStats;
-import com.example.demo.entities.Order;
-import com.example.demo.entities.Product;
-import com.example.demo.entities.Status;
+import com.example.demo.DTO.response.DashboardStats;
+import com.example.demo.DTO.response.OrderResponseDTO;
+import com.example.demo.DTO.response.ProductResponseDTO;
+import com.example.demo.mapper.OrderMapper;
+import com.example.demo.mapper.ProductMapper;
+import com.example.demo.model.Product;
+import com.example.demo.model.Status;
 import com.example.demo.repositories.ClientRepository;
 import com.example.demo.repositories.OrderRepository;
 import com.example.demo.repositories.ProductRepository;
@@ -25,6 +28,12 @@ public class StatisticsService {
     @Autowired
     private OrderRepository orderRepository;
 
+    @Autowired
+    private ProductMapper productMapper;
+
+    @Autowired
+    private OrderMapper orderMapper;
+
     public DashboardStats getDashboardStats() {
         long totalClients = clientRepository.count();
         long totalProducts = productRepository.count();
@@ -34,16 +43,20 @@ public class StatisticsService {
         long deliveredOrdersCount = orderRepository.countByStatus(Status.LIVREE);
 
         // Low stock products list (threshold: 10)
-        List<Product> lowStockProducts = productRepository.findLowStockProductsList(10);
+        List<ProductResponseDTO> lowStockProducts = productRepository.findLowStockProductsList(10).stream()
+                .map(productMapper::toDTO)
+                .toList();
 
         // Top product
         List<Product> topProducts = orderRepository.findTopProducts(PageRequest.of(0, 1));
-        Product topProduct = topProducts.isEmpty() ? null : topProducts.get(0);
+        ProductResponseDTO topProduct = topProducts.isEmpty() ? null : productMapper.toDTO(topProducts.get(0));
 
         // Recent orders (latest 5 orders)
-        List<Order> recentOrders = orderRepository.findAll(
+        List<OrderResponseDTO> recentOrders = orderRepository.findAll(
                 PageRequest.of(0, 5, Sort.by(Sort.Direction.DESC, "dateCommande"))
-        ).getContent();
+        ).getContent().stream()
+                .map(orderMapper::toDTO)
+                .toList();
 
         return DashboardStats.builder()
                 .totalClients(totalClients)

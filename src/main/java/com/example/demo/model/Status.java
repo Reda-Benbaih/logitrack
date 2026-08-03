@@ -1,4 +1,4 @@
-package com.example.demo.entities;
+package com.example.demo.model;
 
 public enum Status {
     EN_ATTENTE,

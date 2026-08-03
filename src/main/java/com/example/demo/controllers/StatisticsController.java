@@ -1,7 +1,7 @@
 package com.example.demo.controllers;
 
-import com.example.demo.DTO.DashboardStats;
-import com.example.demo.entities.Product;
+import com.example.demo.DTO.response.DashboardStats;
+import com.example.demo.DTO.response.ProductResponseDTO;
 import com.example.demo.services.OrderService;
 import com.example.demo.services.StatisticsService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,7 +26,7 @@ public class StatisticsController {
     }
 
     @GetMapping("/top-product")
-    public ResponseEntity<Product> getTopProduct() {
+    public ResponseEntity<ProductResponseDTO> getTopProduct() {
         return ResponseEntity.ok(orderService.getTopProduct());
     }
 }

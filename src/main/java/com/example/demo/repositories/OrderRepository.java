@@ -1,22 +1,30 @@
 package com.example.demo.repositories;
 
 import com.example.demo.entities.Order;
+import com.example.demo.entities.Product;
+import com.example.demo.entities.Status;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+
 import java.util.List;
 
 @Repository
 public interface OrderRepository extends JpaRepository<Order, Integer> {
 
-    // Derived Query : Rechercher les commandes d’un client par son ID
+    Page<Order> findByClientId(int clientId, Pageable pageable);
+
+    Page<Order> findByStatus(Status status, Pageable pageable);
+
     List<Order> findByClientId(int clientId);
 
-    // @Query : Nombre total de commandes
     @Query("SELECT COUNT(o) FROM Order o")
     long countTotalOrders();
 
-    // @Query : Produit le plus commandé (en sommant les quantités dans orderLine)
-    @Query("SELECT ol.product FROM orderLine ol GROUP BY ol.product ORDER BY SUM(ol.quantity) DESC LIMIT 1")
-    Object findTopProduct();
+    long countByStatus(Status status);
+
+    @Query("SELECT ol.product FROM OrderLine ol GROUP BY ol.product ORDER BY SUM(ol.quantity) DESC")
+    List<Product> findTopProducts(Pageable pageable);
 }

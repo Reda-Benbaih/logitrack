@@ -16,7 +16,7 @@ public class Order {
     private LocalDate dateCommande;
 
     @Enumerated(EnumType.STRING)
-    private status status;
+    private Status status;
 
     @ManyToOne
     @JoinColumn(name = "client_id")

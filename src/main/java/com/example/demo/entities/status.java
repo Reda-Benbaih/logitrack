@@ -1,7 +1,7 @@
 package com.example.demo.entities;
 
-public enum status {
-    PENDING,
-    SHIPPED,
-    DELIVERED
+public enum Status {
+    EN_ATTENTE,
+    EXPEDIEE,
+    LIVREE
 }

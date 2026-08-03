@@ -13,7 +13,7 @@ public class DashboardStats {
     private long totalProducts;
     private long totalOrders;
     private long pendingOrdersCount;
-    private long shippedOrdersCount;
+    private long expiredOrdersCount;
     private long deliveredOrdersCount;
     private List<ProductResponseDTO> lowStockProducts;
     private ProductResponseDTO topProduct;

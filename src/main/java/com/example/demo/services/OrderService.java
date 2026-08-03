@@ -9,7 +9,7 @@ import com.example.demo.mapper.OrderMapper;
 import com.example.demo.mapper.ProductMapper;
 import com.example.demo.model.*;
 import com.example.demo.repositories.*;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -21,22 +21,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 @Transactional
 public class OrderService {
-    @Autowired
-    private OrderRepository orderRepository;
-    @Autowired
-    private OrderLineRepository orderLineRepository;
-    @Autowired
-    private ProductRepository productRepository;
-    @Autowired
-    private ClientRepository clientRepository;
+    private final OrderRepository orderRepository;
+    private final OrderLineRepository orderLineRepository;
+    private final ProductRepository productRepository;
+    private final ClientRepository clientRepository;
 
-    @Autowired
-    private OrderMapper orderMapper;
-
-    @Autowired
-    private ProductMapper productMapper;
+    private final OrderMapper orderMapper;
+    private final ProductMapper productMapper;
 
     public OrderResponseDTO createOrder(OrderRequestDTO request) {
         Client client = clientRepository.findById(request.getClientId())

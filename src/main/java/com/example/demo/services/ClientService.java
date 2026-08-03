@@ -5,18 +5,16 @@ import com.example.demo.DTO.response.ClientResponseDTO;
 import com.example.demo.mapper.ClientMapper;
 import com.example.demo.model.Client;
 import com.example.demo.repositories.ClientRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class ClientService {
-    @Autowired
-    private ClientRepository clientRepository;
-
-    @Autowired
-    private ClientMapper clientMapper;
+    private final ClientRepository clientRepository;
+    private final ClientMapper clientMapper;
 
     public ClientResponseDTO saveClient(ClientRequestDTO request) {
         Client client = clientMapper.toEntity(request);

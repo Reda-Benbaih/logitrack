@@ -10,7 +10,7 @@ import com.example.demo.model.Status;
 import com.example.demo.repositories.ClientRepository;
 import com.example.demo.repositories.OrderRepository;
 import com.example.demo.repositories.ProductRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -18,28 +18,21 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class StatisticsService {
-    @Autowired
-    private ClientRepository clientRepository;
+    private final ClientRepository clientRepository;
+    private final ProductRepository productRepository;
+    private final OrderRepository orderRepository;
 
-    @Autowired
-    private ProductRepository productRepository;
-
-    @Autowired
-    private OrderRepository orderRepository;
-
-    @Autowired
-    private ProductMapper productMapper;
-
-    @Autowired
-    private OrderMapper orderMapper;
+    private final ProductMapper productMapper;
+    private final OrderMapper orderMapper;
 
     public DashboardStats getDashboardStats() {
         long totalClients = clientRepository.count();
         long totalProducts = productRepository.count();
         long totalOrders = orderRepository.countTotalOrders();
         long pendingOrdersCount = orderRepository.countByStatus(Status.EN_ATTENTE);
-        long shippedOrdersCount = orderRepository.countByStatus(Status.EXPEDIEE);
+        long expiredOrdersCount = orderRepository.countByStatus(Status.EXPIREE);
         long deliveredOrdersCount = orderRepository.countByStatus(Status.LIVREE);
 
         // Low stock products list (threshold: 10)
@@ -63,7 +56,7 @@ public class StatisticsService {
                 .totalProducts(totalProducts)
                 .totalOrders(totalOrders)
                 .pendingOrdersCount(pendingOrdersCount)
-                .shippedOrdersCount(shippedOrdersCount)
+                .expiredOrdersCount(expiredOrdersCount)
                 .deliveredOrdersCount(deliveredOrdersCount)
                 .lowStockProducts(lowStockProducts)
                 .topProduct(topProduct)

@@ -13,6 +13,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -25,12 +26,14 @@ public class OrderController {
     private final OrderService orderService;
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public ResponseEntity<OrderResponseDTO> createOrder(@Valid @RequestBody OrderRequestDTO order) {
         OrderResponseDTO savedOrder = orderService.createOrder(order);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedOrder);
     }
 
     @PostMapping("/{orderId}/products")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public ResponseEntity<OrderLineResponseDTO> addProductToOrder(
             @PathVariable int orderId,
             @RequestBody Map<String, Integer> payload) {
@@ -43,6 +46,7 @@ public class OrderController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'AGENT')")
     public ResponseEntity<Page<OrderResponseDTO>> getAllOrders(
             @RequestParam(required = false) Integer clientId,
             @RequestParam(required = false) String status,
@@ -69,6 +73,7 @@ public class OrderController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'AGENT')")
     public ResponseEntity<OrderResponseDTO> getOrder(@PathVariable int id) {
         OrderResponseDTO order = orderService.getOrderById(id);
         if (order == null) {
@@ -78,6 +83,7 @@ public class OrderController {
     }
 
     @PutMapping("/{id}/status")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'AGENT')")
     public ResponseEntity<OrderResponseDTO> updateStatus(
             @PathVariable int id,
             @RequestBody Map<String, String> payload) {
@@ -87,6 +93,7 @@ public class OrderController {
     }
 
     @GetMapping("/client/{clientId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'AGENT')")
     public ResponseEntity<Page<OrderResponseDTO>> getOrdersByClient(
             @PathVariable int clientId,
             @RequestParam(defaultValue = "0") int page,
@@ -100,6 +107,7 @@ public class OrderController {
     }
 
     @GetMapping("/count")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'AGENT')")
     public ResponseEntity<Long> countOrders() {
         return ResponseEntity.ok(orderService.getTotalOrdersCount());
     }

@@ -11,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -21,12 +22,14 @@ public class ClientController {
     private final ClientService clientService;
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public ResponseEntity<ClientResponseDTO> addClient(@Valid @RequestBody ClientRequestDTO client) {
         ClientResponseDTO savedClient = clientService.saveClient(client);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedClient);
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'AGENT')")
     public ResponseEntity<Page<ClientResponseDTO>> getAllClients(
             @RequestParam(required = false) String name,
             @RequestParam(defaultValue = "0") int page,
@@ -48,6 +51,7 @@ public class ClientController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'AGENT')")
     public ResponseEntity<ClientResponseDTO> getClient(@PathVariable int id) {
         ClientResponseDTO client = clientService.getClientById(id);
         if (client == null) {
@@ -57,12 +61,14 @@ public class ClientController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public ResponseEntity<ClientResponseDTO> updateClient(@PathVariable int id, @Valid @RequestBody ClientRequestDTO client) {
         ClientResponseDTO updatedClient = clientService.updateClient(id, client);
         return ResponseEntity.ok(updatedClient);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteClient(@PathVariable int id) {
         clientService.deleteClient(id);
         return ResponseEntity.noContent().build();

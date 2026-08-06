@@ -8,4 +8,39 @@ import AccessDenied from "../pages/status/AccesDenied";
 import NotFound from "../pages/status/NotFound";
 
 
-const Login = ()
+const Login = () => <h2>Login page</h2>;
+const Register = () => <h2>Register page</h2>;
+const Dashboard = () => <h2> dashboard page</h2>;
+const Clients = () => <h2>clients page</h2>;
+const Products = () => <h2>product page</h2>;
+const Orders = () => <h2>order Page</h2>;
+const Users = () => <h2>user management reserver for admin</h2>
+
+
+export const AppRoutes = () =>{
+    return(
+        <BrowserRouter>
+            <Routes>
+                <Route path="/login" element={<Login/>}></Route>
+                <Route path="/register" element ={<Register/>}></Route>
+                <Route path="/access-denied" element={<AccessDenied/>}></Route>
+
+                <Route element = {<ProtectedRoute/>}>
+                    <Route path = "/dashboard" element= {<Dashboard/>}></Route>
+                    <Route path="/clients" element= {<Clients/>}></Route>
+                    <Route path="/products" element = {<Products/>}></Route>
+                    <Route path="/orders" elemt ={<Products/>}></Route>
+
+                    <Route element={<RoleGuard allowedRoles={['ADMIN']}/>}>
+                        <Route path="/users" element={<Users/>}></Route>
+                    </Route>
+
+                </Route>
+
+                <Route path="/" element={<Navigate to="dashboard" replace/>}></Route>
+                <Route path = "*" element= {<NotFound/>}></Route>
+
+            </Routes>
+        </BrowserRouter>
+    );
+}

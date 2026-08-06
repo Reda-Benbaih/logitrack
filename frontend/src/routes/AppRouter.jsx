@@ -17,7 +17,7 @@ const Orders = () => <h2>order Page</h2>;
 const Users = () => <h2>user management reserver for admin</h2>
 
 
-export const AppRoutes = () =>{
+export const AppRouter = () =>{
     return(
         <BrowserRouter>
             <Routes>

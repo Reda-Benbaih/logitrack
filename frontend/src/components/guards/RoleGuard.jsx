@@ -1,6 +1,6 @@
 import React from "react";
 import {Navigate,Outlet} from 'react-router-dom';
-import {useAuth} from '../../context/Authcontext';
+import { useAuth } from '../../context/AuthContext';
 
 export const RoleGuard = ({alllowedRoles}) =>{
     const {role} = useAuth();

@@ -2,7 +2,7 @@ import React, {createContext,useContext,useState,useEffect, Children} from "reac
 
 const AuthContext = createContext(null);
 
-export const AuthContext = ({children}) =>{
+export const AuthProvider = ({children}) =>{
     const [user,setUser] = useState(null);
     const [token,setToken] = useState(null);
     const [loading,setLoading] = useState(true);
@@ -19,7 +19,7 @@ export const AuthContext = ({children}) =>{
     },[]);
 
     const login = (data) =>{
-        const {kwt,user,role} = data;
+        const {jwt,user,role} = data;
         const fullUser = {...user,role};
         localStorage.setItem('jwt_token',jwt);
         localStorage.setItem('user_data', JSON.stringify(fullUser));
@@ -42,3 +42,5 @@ export const AuthContext = ({children}) =>{
     )
 
 }
+
+export const useAuth = () => useContext(AuthContext);

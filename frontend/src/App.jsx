@@ -1,12 +1,12 @@
 import React from "react";
-import { AuthContext } from "./context/AuthContext";
+import { AuthProvider } from "./context/AuthContext";
 import { AppRouter } from "./routes/AppRouter";
 
 const App = ()=>{
   return(
-    <AuthContext>
+    <AuthProvider>
       <AppRouter/>
-    </AuthContext>
+    </AuthProvider>
   )
 }
 

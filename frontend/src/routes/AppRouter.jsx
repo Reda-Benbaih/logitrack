@@ -10,6 +10,8 @@ import NotFound from "../pages/status/NotFound";
 import Login from "../pages/auth/Login";
 import Register from "../pages/auth/Register";
 
+import MainLayout from "../components/layout/MainLayout";
+
 const Dashboard = () => <h2> dashboard page</h2>;
 const Clients = () => <h2>clients page</h2>;
 const Products = () => <h2>product page</h2>;

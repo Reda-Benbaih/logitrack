@@ -13,7 +13,7 @@ import Register from "../pages/auth/Register";
 import MainLayout from "../components/layout/MainLayout";
 
 import Dashboard from "../pages/dashboard/Dashboard";
-const Clients = () => <h2>clients page</h2>;
+import Clients from "../pages/clients/Clients";
 const Products = () => <h2>product page</h2>;
 const Orders = () => <h2>order Page</h2>;
 const Users = () => <h2>user management reserver for admin</h2>

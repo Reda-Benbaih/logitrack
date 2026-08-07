@@ -6,8 +6,8 @@ import { useNavigate, Link } from 'react-router-dom';
 import API from '../../api/axiosInstance';
 
 const schema = yup.object().shape({
-    name : yup.string().required("first name required"),
-    lastName : yup.string().required('last name is required'),
+    nom : yup.string().required("first name required"),
+    prenom : yup.string().required('last name is required'),
     email : yup.string().email('invalid email').required('email is required'),
     password : yup.string().min(6,'password shal have at least 6 characterss').required('password required'),
     role: yup.string().oneOf(['ADMIN', 'MANAGER', 'AGENT'],"role").required('role is required'),

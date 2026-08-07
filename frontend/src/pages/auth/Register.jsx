@@ -4,73 +4,85 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useNavigate, Link } from 'react-router-dom';
 import API from '../../api/axiosInstance';
+import { ROLES } from '../../utils/roles';
+import './Auth.css';
 
 const schema = yup.object().shape({
-    nom : yup.string().required("first name required"),
-    prenom : yup.string().required('last name is required'),
-    email : yup.string().email('invalid email').required('email is required'),
-    password : yup.string().min(6,'password shal have at least 6 characterss').required('password required'),
-    role: yup.string().oneOf(['ADMIN', 'MANAGER', 'AGENT'],"role").required('role is required'),
+    nom: yup.string().required('Last name is required'),
+    prenom: yup.string().required('First name is required'),
+    email: yup.string().email('Invalid email').required('Email is required'),
+    password: yup.string().min(6, 'Password must be at least 6 characters').required('Password is required'),
+    role: yup.string().oneOf(ROLES, 'Role is required').required('Role is required'),
 });
 
-const Register = () =>{
-
+const Register = () => {
     const navigate = useNavigate();
-    const { register, handleSubmit, formState: { errors ,isSubmitting} } = useForm({
+    const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
         resolver: yupResolver(schema),
-        defaultValues: {role: 'AGENT'},
+        defaultValues: { role: 'AGENT' },
     });
 
-    const onSubmit = (data) =>{
-        API.post('/auth/register',data)
-            .then((res)=>{
-                alert('registration successful');
+    const onSubmit = (data) => {
+        API.post('/auth/register', data)
+            .then(() => {
+                alert('Registration successful, you can now sign in.');
                 navigate('/login');
-            }).catch((err)=>{
-                alert(err.response?.data?.message || 'registration failed');
+            }).catch((err) => {
+                alert(err.response?.data || 'Registration failed');
             })
     }
-    return(
-        <div>
-            <h2>Register</h2>
-            <form onSubmit={handleSubmit(onSubmit)}>
-                <div>
-                    <label>First Name</label>
-                    <input type="text" {...register('name')}/>
-                    {errors.name && <p>{errors.name.message}</p>}
-                </div>
-                <div>
-                    <label>Last Name</label>
-                    <input type="text" {...register('lastName')}/>
-                    {errors.lastName && <p>{errors.lastName.message}</p>}
-                </div>
-                <div>
-                    <label>Email</label>
-                    <input type="email" {...register('email')}/>
-                    {errors.email && <p>{errors.email.message}</p>}
-                </div>
-                <div>
-                    <label>Password</label>
-                    <input type="password" {...register('password')}/>
-                    {errors.password && <p>{errors.password.message}</p>}
-                </div>
-                <div>
-                    <label>Role</label>
-                    <select {...register('role')}>
-                        <option value="AGENT">Agent</option>
-                        <option value="MANAGER">Manager</option>
-                        <option value="ADMIN">Admin</option>
-                    </select>
-                    {errors.role && <p>{errors.role.message}</p>}
-                </div>
-                <button type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? 'Registering...' : 'Register'}
-                </button>
-            </form>
+
+    return (
+        <div className="auth-page">
+            <div className="auth-card">
+                <h1>LogiTrack</h1>
+                <p className="auth-subtitle">Create your account</p>
+
+                <form className="form" onSubmit={handleSubmit(onSubmit)}>
+                    <div className="form-row">
+                        <div className="form-group">
+                            <label>First Name</label>
+                            <input type="text" className={`input${errors.prenom ? ' has-error' : ''}`} {...register('prenom')} />
+                            {errors.prenom && <p className="form-error">{errors.prenom.message}</p>}
+                        </div>
+                        <div className="form-group">
+                            <label>Last Name</label>
+                            <input type="text" className={`input${errors.nom ? ' has-error' : ''}`} {...register('nom')} />
+                            {errors.nom && <p className="form-error">{errors.nom.message}</p>}
+                        </div>
+                    </div>
+
+                    <div className="form-group">
+                        <label>Email</label>
+                        <input type="email" className={`input${errors.email ? ' has-error' : ''}`} {...register('email')} />
+                        {errors.email && <p className="form-error">{errors.email.message}</p>}
+                    </div>
+
+                    <div className="form-group">
+                        <label>Password</label>
+                        <input type="password" className={`input${errors.password ? ' has-error' : ''}`} {...register('password')} />
+                        {errors.password && <p className="form-error">{errors.password.message}</p>}
+                    </div>
+
+                    <div className="form-group">
+                        <label>Role</label>
+                        <select className={`input${errors.role ? ' has-error' : ''}`} {...register('role')}>
+                            {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
+                        </select>
+                        {errors.role && <p className="form-error">{errors.role.message}</p>}
+                    </div>
+
+                    <button type="submit" className="btn" disabled={isSubmitting}>
+                        {isSubmitting ? 'Registering...' : 'Register'}
+                    </button>
+                </form>
+
+                <p className="auth-footer">
+                    Already have an account? <Link to="/login">Sign in</Link>
+                </p>
+            </div>
         </div>
     );
 };
 
 export default Register;
-
-

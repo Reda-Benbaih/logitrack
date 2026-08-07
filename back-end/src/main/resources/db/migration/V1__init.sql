@@ -31,11 +31,11 @@ CREATE TABLE orders (
     CONSTRAINT fk_orders_client FOREIGN KEY (client_id) REFERENCES clients (id) ON DELETE CASCADE
 );
 
-CREATE TABLE orderLignes (
+CREATE TABLE order_lignes (
     id INT AUTO_INCREMENT PRIMARY KEY,
     quantity INT NOT NULL,
     order_id INT,
     product_id INT,
-    CONSTRAINT fk_orderLignes_order FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE,
-    CONSTRAINT fk_orderLignes_product FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE
+    CONSTRAINT fk_order_lignes_order FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE,
+    CONSTRAINT fk_order_lignes_product FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE
 );

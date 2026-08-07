@@ -1,0 +1,15 @@
+.orders-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.orders-filters .input {
+    max-width: 200px;
+}
+
+.orders-actions {
+    display: flex;
+    gap: 8px;
+}

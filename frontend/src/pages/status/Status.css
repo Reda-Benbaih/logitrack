@@ -1,0 +1,21 @@
+.status-page {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    gap: 8px;
+}
+
+.status-page h1 {
+    font-size: 64px;
+    margin: 0;
+    color: var(--color-primary);
+}
+
+.status-page p {
+    color: var(--color-text-muted);
+    margin-bottom: 16px;
+}

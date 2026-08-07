@@ -32,19 +32,16 @@ public class StatisticsService {
         long totalProducts = productRepository.count();
         long totalOrders = orderRepository.countTotalOrders();
         long pendingOrdersCount = orderRepository.countByStatus(Status.EN_ATTENTE);
-        long expiredOrdersCount = orderRepository.countByStatus(Status.EXPIREE);
+        long shippedOrdersCount = orderRepository.countByStatus(Status.EXPEDIEE);
         long deliveredOrdersCount = orderRepository.countByStatus(Status.LIVREE);
 
-        // Low stock products list (threshold: 10)
         List<ProductResponseDTO> lowStockProducts = productRepository.findLowStockProductsList(10).stream()
                 .map(productMapper::toDTO)
                 .toList();
 
-        // Top product
         List<Product> topProducts = orderRepository.findTopProducts(PageRequest.of(0, 1));
         ProductResponseDTO topProduct = topProducts.isEmpty() ? null : productMapper.toDTO(topProducts.get(0));
 
-        // Recent orders (latest 5 orders)
         List<OrderResponseDTO> recentOrders = orderRepository.findAll(
                 PageRequest.of(0, 5, Sort.by(Sort.Direction.DESC, "dateCommande"))
         ).getContent().stream()
@@ -56,7 +53,7 @@ public class StatisticsService {
                 .totalProducts(totalProducts)
                 .totalOrders(totalOrders)
                 .pendingOrdersCount(pendingOrdersCount)
-                .expiredOrdersCount(expiredOrdersCount)
+                .shippedOrdersCount(shippedOrdersCount)
                 .deliveredOrdersCount(deliveredOrdersCount)
                 .lowStockProducts(lowStockProducts)
                 .topProduct(topProduct)

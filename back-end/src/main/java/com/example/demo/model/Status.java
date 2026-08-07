@@ -2,6 +2,6 @@ package com.example.demo.model;
 
 public enum Status {
     EN_ATTENTE,
-    EXPIREE,
+    EXPEDIEE,
     LIVREE
 }

@@ -1,0 +1,24 @@
+.products-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.products-filters .input {
+    max-width: 160px;
+}
+
+.products-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.low-stock-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}

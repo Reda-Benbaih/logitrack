@@ -5,7 +5,7 @@ import lombok.*;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
-@Table(name = "orderLignes")
+@Table(name = "order_lignes")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor
 public class OrderLine {
     @Id

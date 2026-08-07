@@ -1,4 +1,4 @@
-import React, {createContext,useContext,useState,useEffect, Children} from "react";
+import React, {createContext,useContext,useState,useEffect} from "react";
 
 const AuthContext = createContext(null);
 
@@ -19,12 +19,12 @@ export const AuthProvider = ({children}) =>{
     },[]);
 
     const login = (data) =>{
-        const {jwt,user,role} = data;
+        const {token,user,role} = data;
         const fullUser = {...user,role};
-        localStorage.setItem('jwt_token',jwt);
+        localStorage.setItem('jwt_token',token);
         localStorage.setItem('user_data', JSON.stringify(fullUser));
-        
-        setToken(jwt);
+
+        setToken(token);
         setUser(fullUser);
     };
 

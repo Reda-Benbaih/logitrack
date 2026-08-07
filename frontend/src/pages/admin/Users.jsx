@@ -1,96 +1,111 @@
 import React, { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import API from '../../api/axiosInstance';
+import { roleBadgeClass } from '../../utils/roles';
+import Loader from '../../components/common/Loader';
+import Pagination from '../../components/common/Pagination';
+import ConfirmDialog from '../../components/common/ConfirmDialog';
+import './Users.css';
 
 const Users = () => {
-    const [users, setUsers] = useState([]);
+    const navigate = useNavigate();
+    const [data, setData] = useState({ content: [], totalElements: 0, totalPages: 0 });
     const [loading, setLoading] = useState(true);
+    const [page, setPage] = useState(0);
+    const [size, setSize] = useState(10);
+    const [sortBy, setSortBy] = useState('id');
+    const [direction, setDirection] = useState('asc');
+    const [deleteId, setDeleteId] = useState(null);
 
     const fetchUsers = () => {
-        API.get('/users')
-            .then((res) => {
-                setUsers(res.data);
-                setLoading(false);
-            })
-            .catch((err) => {
-                alert(err.response?.data?.message || 'Failed to fetch users');
-                setLoading(false);
-            });
+        setLoading(true);
+        API.get('/users', { params: { page, size, sortBy, direction } })
+            .then((res) => setData(res.data))
+            .catch((err) => alert(err.response?.data || 'Failed to fetch users'))
+            .finally(() => setLoading(false));
     };
 
     useEffect(() => {
         fetchUsers();
-    }, []);
+    }, [page, size, sortBy, direction]);
 
-    const handleRoleChange = (userId, newRole) => {
-        API.patch(`/users/${userId}/role`, { role: newRole })
-            .then(() => {fechUsers();})
-            .catch((err) => {
-                alert(err.response?.data?.message || 'Failed to update user role');
-            });
+    const toggleSort = (field) => {
+        if (sortBy === field) {
+            setDirection(direction === 'asc' ? 'desc' : 'asc');
+        } else {
+            setSortBy(field);
+            setDirection('asc');
+        }
+        setPage(0);
     };
 
-    const handleDelete = (userId) => {
-        if (window.confirm('Are you sure you want to delete this user?')) {
-            API.delete(`/users/${userId}`)
-                .then(() => {
-                    fetchUsers();
-                })
-                .catch((err) => {
-                    alert(err.response?.data?.message || 'Failed to delete user');
-                });
-        }
+    const confirmDelete = () => {
+        API.delete(`/users/${deleteId}`)
+            .then(() => {
+                setDeleteId(null);
+                fetchUsers();
+            })
+            .catch((err) => alert(err.response?.data || 'Failed to delete user'));
     };
 
     return (
-        <div>
-      <h2>User Management (Admin Only)</h2>
+        <div className="page">
+            <div className="page-header">
+                <h1>Users</h1>
+                <button className="btn" onClick={() => navigate('/users/new')}>+ Add User</button>
+            </div>
 
-      {loading ? (
-        <p>Loading user list...</p>
-      ) : (
-        <table border="1">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Nom</th>
-              <th>Prénom</th>
-              <th>Email</th>
-              <th>Role</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {users.length === 0 ? (
-              <tr>
-                <td colSpan="6">No users found.</td>
-              </tr>
+            {loading ? (
+                <Loader label="Loading users..." />
+            ) : data.content.length === 0 ? (
+                <div className="empty-state">No users found.</div>
             ) : (
-              users.map((u) => (
-                <tr key={u.id}>
-                  <td>{u.id}</td>
-                  <td>{u.nom}</td>
-                  <td>{u.prenom}</td>
-                  <td>{u.email}</td>
-                  <td>
-                    <select
-                      value={u.role}
-                      onChange={(e) => handleRoleChange(u.id, e.target.value)}
-                    >
-                      <option value="AGENT">AGENT</option>
-                      <option value="MANAGER">MANAGER</option>
-                      <option value="ADMIN">ADMIN</option>
-                    </select>
-                  </td>
-                  <td>
-                    <button onClick={() => handleDelete(u.id)}>Delete</button>
-                  </td>
-                </tr>
-              ))
+                <div className="table-wrapper">
+                    <table className="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th className="sortable" onClick={() => toggleSort('nom')}>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {data.content.map((u) => (
+                                <tr key={u.id}>
+                                    <td>{u.id}</td>
+                                    <td>{u.prenom} {u.nom}</td>
+                                    <td>{u.email}</td>
+                                    <td><span className={roleBadgeClass(u.role)}>{u.role}</span></td>
+                                    <td className="users-actions">
+                                        <Link className="btn btn-secondary btn-sm" to={`/users/${u.id}/edit`}>Edit</Link>
+                                        <button className="btn btn-danger btn-sm" onClick={() => setDeleteId(u.id)}>Delete</button>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             )}
-          </tbody>
-        </table>
-      )}
-    </div>
+
+            <Pagination
+                page={page}
+                totalPages={data.totalPages}
+                totalElements={data.totalElements}
+                size={size}
+                onPageChange={setPage}
+                onSizeChange={(s) => { setSize(s); setPage(0); }}
+            />
+
+            <ConfirmDialog
+                open={deleteId !== null}
+                title="Delete user"
+                message="This user account will be permanently removed."
+                onConfirm={confirmDelete}
+                onCancel={() => setDeleteId(null)}
+            />
+        </div>
     );
 };
 

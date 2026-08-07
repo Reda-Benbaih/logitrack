@@ -1,0 +1,22 @@
+.app-shell {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-body {
+    flex: 1;
+    display: flex;
+    min-height: calc(100svh - var(--navbar-height));
+}
+
+.app-content {
+    flex: 1;
+    min-width: 0;
+}
+
+@media (max-width: 720px) {
+    .app-body {
+        flex-direction: column;
+    }
+}

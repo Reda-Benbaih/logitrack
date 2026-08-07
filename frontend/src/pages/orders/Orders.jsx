@@ -1,161 +1,113 @@
 import React, { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import API from '../../api/axiosInstance';
-import { useForm, useFieldArray } from 'react-hook-form';
+import { useAuth } from '../../context/AuthContext';
+import { canManage, statusBadgeClass } from '../../utils/roles';
+import Loader from '../../components/common/Loader';
+import Pagination from '../../components/common/Pagination';
+import StatusFilter from '../../components/common/StatusFilter';
+import './Orders.css';
 
 const Orders = () => {
+    const { role } = useAuth();
+    const navigate = useNavigate();
 
-    const [orders, setOrders] = useState([]);
+    const [data, setData] = useState({ content: [], totalElements: 0, totalPages: 0 });
     const [clients, setClients] = useState([]);
-    const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [page, setPage] = useState(0);
+    const [size, setSize] = useState(10);
+    const [sortBy, setSortBy] = useState('id');
+    const [direction, setDirection] = useState('desc');
+    const [status, setStatus] = useState('');
+    const [clientId, setClientId] = useState('');
 
-    const { register, handleSubmit, control, formState: { errors }, reset } = useForm({
-        defaultValues: {
-            clientId: '',
-            items: [{ productId: '', quantity: 1 }]
-        }
-    });
+    useEffect(() => {
+        API.get('/clients', { params: { size: 200, sortBy: 'name' } }).then((res) => setClients(res.data.content));
+    }, []);
 
-    const { fields, append, remove } = useFieldArray({
-        control,
-        name: 'items'
-    });
-
-    const fetchData = () => {
-        Promise.all([
-            API.get('/orders'),
-            API.get('/clients'),
-            API.get('/products')
-        ])
-        .then(([ordersRes, clientsRes, productsRes]) => {
-            setOrders(ordersRes.data);
-            setClients(clientsRes.data);
-            setProducts(productsRes.data);
-            setLoading(false);
-        })
-        .catch((err) => {
-            alert(err.response?.data?.message || 'Failed to fetch data');
-            setLoading(false);
-        });
+    const fetchOrders = () => {
+        setLoading(true);
+        API.get('/orders', { params: { page, size, sortBy, direction, status: status || undefined, clientId: clientId || undefined } })
+            .then((res) => setData(res.data))
+            .catch((err) => alert(err.response?.data || 'Failed to fetch orders'))
+            .finally(() => setLoading(false));
     };
 
     useEffect(() => {
-        fetchData();
-    }, []);
+        fetchOrders();
+    }, [page, size, sortBy, direction, status, clientId]);
 
-    const onSubmit = (data) => {
-        API.post('/orders', data)
-            .then(()=> {
-                reset({clientId: '', items: [{ productId: '', quantity: 1 }]});
-                fetchData();
-            })
-            .catch((err) => {
-                alert(err.response?.data?.message || 'Failed to create order');
-            });
+    const toggleSort = (field) => {
+        if (sortBy === field) {
+            setDirection(direction === 'asc' ? 'desc' : 'asc');
+        } else {
+            setSortBy(field);
+            setDirection('asc');
+        }
+        setPage(0);
     };
 
-    const handleStatusChange = (orderId, newStatus) => {
-        API.patch(`/orders/${orderId}/status`, { status})
-            .then(() => {
-                fetchData();
-            })
-            .catch((err) => {
-                alert(err.response?.data?.message || 'Failed to update order status');
-            });
-    };
     return (
-        <div>
-      <h2>Order Management</h2>
-
-      <div>
-        <h3>Create New Order</h3>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <div>
-            <label>Select Client: </label>
-            <select {...register('clientId', { required: true })}>
-              <option value="">-- Choose Client --</option>
-              {clients.map((c) => (
-                <option key={c.id} value={c.id}>{c.nom} ({c.email})</option>
-              ))}
-            </select>
-          </div>
-
-          <h4>Order Items</h4>
-          {fields.map((field, index) => (
-            <div key={field.id}>
-              <select {...register(`items.${index}.productId`, { required: true })}>
-                <option value="">-- Select Product --</option>
-                {products.map((p) => (
-                  <option key={p.id} value={p.id}>{p.nom} - ${p.prix}</option>
-                ))}
-              </select>
-
-              <input
-                type="number"
-                min="1"
-                placeholder="Quantity"
-                {...register(`items.${index}.quantite`, { required: true, valueAsNumber: true })}
-              />
-
-              {fields.length > 1 && (
-                <button type="button" onClick={() => remove(index)}>Remove Item</button>
-              )}
+        <div className="page">
+            <div className="page-header">
+                <h1>Orders</h1>
+                {canManage(role) && (
+                    <button className="btn" onClick={() => navigate('/orders/new')}>+ New Order</button>
+                )}
             </div>
-          ))}
 
-          <button type="button" onClick={() => append({ productId: '', quantite: 1 })}>
-            + Add Another Product
-          </button>
+            <div className="toolbar orders-filters">
+                <StatusFilter value={status} onChange={(v) => { setStatus(v); setPage(0); }} />
+                <select className="input" value={clientId} onChange={(e) => { setClientId(e.target.value); setPage(0); }}>
+                    <option value="">All clients</option>
+                    {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+            </div>
 
-          <br /><br />
-          <button type="submit">Submit Order</button>
-        </form>
-      </div>
-
-      <h3>Order History</h3>
-      {loading ? (
-        <p>Loading orders...</p>
-      ) : (
-        <table border="1">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Client</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {orders.length === 0 ? (
-              <tr>
-                <td colSpan="4">No orders found.</td>
-              </tr>
+            {loading ? (
+                <Loader label="Loading orders..." />
+            ) : data.content.length === 0 ? (
+                <div className="empty-state">No orders found.</div>
             ) : (
-              orders.map((order) => (
-                <tr key={order.id}>
-                  <td>{order.id}</td>
-                  <td>{order.client?.nom || order.clientId}</td>
-                  <td>{order.status}</td>
-                  <td>
-                    <select
-                      value={order.status}
-                      onChange={(e) => handleStatusChange(order.id, e.target.value)}
-                    >
-                      <option value="PENDING">PENDING</option>
-                      <option value="CONFIRMED">CONFIRMED</option>
-                      <option value="SHIPPED">SHIPPED</option>
-                      <option value="DELIVERED">DELIVERED</option>
-                      <option value="CANCELLED">CANCELLED</option>
-                    </select>
-                  </td>
-                </tr>
-              ))
+                <div className="table-wrapper">
+                    <table className="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Client</th>
+                                <th className="sortable" onClick={() => toggleSort('dateCommande')}>Date</th>
+                                <th className="sortable" onClick={() => toggleSort('status')}>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {data.content.map((order) => (
+                                <tr key={order.id}>
+                                    <td>{order.id}</td>
+                                    <td>{order.client?.name ?? '-'}</td>
+                                    <td>{order.dateCommande}</td>
+                                    <td><span className={statusBadgeClass(order.status)}>{order.status}</span></td>
+                                    <td className="orders-actions">
+                                        <Link className="btn btn-secondary btn-sm" to={`/orders/${order.id}`}>View</Link>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             )}
-          </tbody>
-        </table>
-      )}
-    </div>
-    )
-}
+
+            <Pagination
+                page={page}
+                totalPages={data.totalPages}
+                totalElements={data.totalElements}
+                size={size}
+                onPageChange={setPage}
+                onSizeChange={(s) => { setSize(s); setPage(0); }}
+            />
+        </div>
+    );
+};
 
 export default Orders;

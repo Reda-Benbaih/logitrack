@@ -1,130 +1,150 @@
 import React, { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import API from '../../api/axiosInstance';
-import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
-
-const schema = yup.object().shape({
-    nom: yup.string().required("First name is required"),
-    description: yup.string().required('Description is required'),
-    prix: yup.number().typeError('Price must be a number').required('Price is required'),
-    quantityStock: yup.number()
-    .typeError('Quantity in stock must be a number')
-    .required('Quantity in stock is required'),
-});
+import { useAuth } from '../../context/AuthContext';
+import { canManage, canDelete } from '../../utils/roles';
+import Loader from '../../components/common/Loader';
+import Pagination from '../../components/common/Pagination';
+import SearchBar from '../../components/common/SearchBar';
+import ConfirmDialog from '../../components/common/ConfirmDialog';
+import './Products.css';
 
 const Products = () => {
-    const [products, setProducts] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const { role } = useAuth();
+    const navigate = useNavigate();
 
-    const { register, handleSubmit, formState: { errors }, reset } = useForm({ resolver: yupResolver(schema) });
+    const [data, setData] = useState({ content: [], totalElements: 0, totalPages: 0 });
+    const [loading, setLoading] = useState(true);
+    const [page, setPage] = useState(0);
+    const [size, setSize] = useState(10);
+    const [sortBy, setSortBy] = useState('id');
+    const [direction, setDirection] = useState('asc');
+    const [search, setSearch] = useState('');
+    const [category, setCategory] = useState('');
+    const [maxPrice, setMaxPrice] = useState('');
+    const [lowStock, setLowStock] = useState(false);
+    const [deleteId, setDeleteId] = useState(null);
 
     const fetchProducts = () => {
-        API.get('/products')
-            .then((res) => {
-                setProducts(res.data);
-                setLoading(false);
-            })
-            .catch((err) => {
-                alert(err.response?.data?.message || 'Failed to fetch products');
-                setLoading(false);
-            });
+        setLoading(true);
+        API.get('/products', {
+            params: {
+                page, size, sortBy, direction,
+                name: search || undefined,
+                category: category || undefined,
+                maxPrice: maxPrice || undefined,
+                lowStock: lowStock || undefined,
+            },
+        })
+            .then((res) => setData(res.data))
+            .catch((err) => alert(err.response?.data || 'Failed to fetch products'))
+            .finally(() => setLoading(false));
     };
 
     useEffect(() => {
         fetchProducts();
-    }, []);
+    }, [page, size, sortBy, direction, search, category, maxPrice, lowStock]);
 
-    const onSubmit = (data) => {
-        API.post('/products', data)
-            .then((res) => {
-                reset();
+    const toggleSort = (field) => {
+        if (sortBy === field) {
+            setDirection(direction === 'asc' ? 'desc' : 'asc');
+        } else {
+            setSortBy(field);
+            setDirection('asc');
+        }
+        setPage(0);
+    };
+
+    const confirmDelete = () => {
+        API.delete(`/products/${deleteId}`)
+            .then(() => {
+                setDeleteId(null);
                 fetchProducts();
             })
-            .catch((err) => {
-                alert(err.response?.data?.message || 'Failed to add product');
-            });
+            .catch((err) => alert(err.response?.data || 'Failed to delete product'));
     };
 
-    const handleDelete = (productId) => {
-        if (window.confirm('Are you sure you want to delete this product?')) {
-            API.delete(`/products/${productId}`)
-                .then(() => {
-                    fetchProducts();
-                })
-                .catch((err) => {
-                    alert(err.response?.data?.message || 'Failed to delete product');
-                });
-        }
-    };
     return (
-        <div>
-            <h2>Product Management</h2>
-            <div>
-        <h3>Add New Product</h3>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <div>
-            <input type="text" placeholder="Product Name" {...register('nom')} />
-            {errors.nom && <p>{errors.nom.message}</p>}
-          </div>
+        <div className="page">
+            <div className="page-header">
+                <h1>Products</h1>
+                {canManage(role) && (
+                    <button className="btn" onClick={() => navigate('/products/new')}>+ Add Product</button>
+                )}
+            </div>
 
-          <div>
-            <input type="text" placeholder="Description" {...register('description')} />
-            {errors.description && <p>{errors.description.message}</p>}
-          </div>
+            <div className="toolbar products-filters">
+                <SearchBar value={search} onChange={(v) => { setSearch(v); setPage(0); }} placeholder="Search by name..." />
+                <input className="input" placeholder="Category" value={category} onChange={(e) => { setCategory(e.target.value); setPage(0); }} />
+                <input className="input" type="number" placeholder="Max price" value={maxPrice} onChange={(e) => { setMaxPrice(e.target.value); setPage(0); }} />
+                <label className="low-stock-toggle">
+                    <input type="checkbox" checked={lowStock} onChange={(e) => { setLowStock(e.target.checked); setPage(0); }} />
+                    Low stock only
+                </label>
+            </div>
 
-          <div>
-            <input type="number" step="0.01" placeholder="Price" {...register('prix')} />
-            {errors.prix && <p>{errors.prix.message}</p>}
-          </div>
-
-          <div>
-            <input type="number" placeholder="Stock Quantity" {...register('quantiteStock')} />
-            {errors.quantiteStock && <p>{errors.quantiteStock.message}</p>}
-          </div>
-
-          <button type="submit">Add Product</button>
-        </form>
-      </div>
-
-      {/* Products Table */}
-      <h3>Product List</h3>
-      {loading ? (
-        <p>Loading products...</p>
-      ) : (
-        <table border="1">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Name</th>
-              <th>Description</th>
-              <th>Price</th>
-              <th>Stock</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {products.length === 0 ? (
-              <tr>
-                <td colSpan="6">No products found.</td>
-              </tr>
+            {loading ? (
+                <Loader label="Loading products..." />
+            ) : data.content.length === 0 ? (
+                <div className="empty-state">No products found.</div>
             ) : (
-              products.map((product) => (
-                <tr key={product.id}>
-                  <td>{product.id}</td>
-                  <td>{product.nom}</td>
-                  <td>{product.description}</td>
-                  <td>{product.prix}</td>
-                  <td>{product.quantiteStock}</td>
-                  <td>
-                    <button onClick={() => handleDelete(product.id)}>Delete</button>
-                  </td>
-                </tr>
-              ))
+                <div className="table-wrapper">
+                    <table className="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th className="sortable" onClick={() => toggleSort('name')}>Name</th>
+                                <th>Category</th>
+                                <th className="sortable" onClick={() => toggleSort('price')}>Price</th>
+                                <th className="sortable" onClick={() => toggleSort('quantityStock')}>Stock</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {data.content.map((product) => (
+                                <tr key={product.id}>
+                                    <td>{product.id}</td>
+                                    <td>{product.name}</td>
+                                    <td>{product.category}</td>
+                                    <td>${product.price.toFixed(2)}</td>
+                                    <td>
+                                        {product.quantityStock}
+                                        {product.quantityStock < 10 && <span className="badge badge-low-stock" style={{ marginLeft: 6 }}>Low</span>}
+                                    </td>
+                                    <td className="products-actions">
+                                        <Link className="btn btn-secondary btn-sm" to={`/products/${product.id}`}>View</Link>
+                                        {canManage(role) && (
+                                            <Link className="btn btn-secondary btn-sm" to={`/products/${product.id}/edit`}>Edit</Link>
+                                        )}
+                                        {canDelete(role) && (
+                                            <button className="btn btn-danger btn-sm" onClick={() => setDeleteId(product.id)}>Delete</button>
+                                        )}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             )}
-          </tbody>
-        </table>
-      )}
-    </div>
-    )
+
+            <Pagination
+                page={page}
+                totalPages={data.totalPages}
+                totalElements={data.totalElements}
+                size={size}
+                onPageChange={setPage}
+                onSizeChange={(s) => { setSize(s); setPage(0); }}
+            />
+
+            <ConfirmDialog
+                open={deleteId !== null}
+                title="Delete product"
+                message="This product will be permanently removed."
+                onConfirm={confirmDelete}
+                onCancel={() => setDeleteId(null)}
+            />
+        </div>
+    );
 };
+
+export default Products;

@@ -12,7 +12,7 @@ import Register from "../pages/auth/Register";
 
 import MainLayout from "../components/layout/MainLayout";
 
-const Dashboard = () => <h2> dashboard page</h2>;
+import Dashboard from "../pages/dashboard/Dashboard";
 const Clients = () => <h2>clients page</h2>;
 const Products = () => <h2>product page</h2>;
 const Orders = () => <h2>order Page</h2>;

@@ -16,9 +16,7 @@ import Dashboard from "../pages/dashboard/Dashboard";
 import Clients from "../pages/clients/Clients";
 import Products from "../pages/products/Products";
 import Orders from "../pages/orders/Orders";
-
-const Users = () => <h2>user management reserver for admin</h2>
-
+import Users from "../pages/users/Users";
 
 export const AppRouter = () =>{
     return(

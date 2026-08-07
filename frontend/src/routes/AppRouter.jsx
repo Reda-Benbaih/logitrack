@@ -8,8 +8,8 @@ import AccessDenied from "../pages/status/AccesDenied";
 import NotFound from "../pages/status/NotFound";
 
 import Login from "../pages/auth/Login";
+import Register from "../pages/auth/Register";
 
-const Register = () => <h2>Register page</h2>;
 const Dashboard = () => <h2> dashboard page</h2>;
 const Clients = () => <h2>clients page</h2>;
 const Products = () => <h2>product page</h2>;

@@ -15,7 +15,8 @@ import MainLayout from "../components/layout/MainLayout";
 import Dashboard from "../pages/dashboard/Dashboard";
 import Clients from "../pages/clients/Clients";
 import Products from "../pages/products/Products";
-const Orders = () => <h2>order Page</h2>;
+import Orders from "../pages/orders/Orders";
+
 const Users = () => <h2>user management reserver for admin</h2>
 
 

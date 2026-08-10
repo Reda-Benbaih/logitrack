@@ -1,8 +1,13 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { roleBadgeClass } from '../../utils/roles';
 import './Navbar.css';
+
+const roleBadgeClass = (role) => {
+    if (role === 'ADMIN') return 'badge badge-admin';
+    if (role === 'MANAGER') return 'badge badge-manager';
+    return 'badge badge-agent';
+};
 
 const Navbar = () => {
     const { user, logout } = useAuth();

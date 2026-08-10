@@ -2,15 +2,21 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import API from '../../api/axiosInstance';
 import { useAuth } from '../../context/AuthContext';
-import { canManage, statusBadgeClass } from '../../utils/roles';
 import Loader from '../../components/common/Loader';
 import Pagination from '../../components/common/Pagination';
 import StatusFilter from '../../components/common/StatusFilter';
 import './Orders.css';
 
+const statusBadgeClass = (status) => {
+    if (status === 'EXPEDIEE') return 'badge badge-shipped';
+    if (status === 'LIVREE') return 'badge badge-delivered';
+    return 'badge badge-pending';
+};
+
 const Orders = () => {
     const { role } = useAuth();
     const navigate = useNavigate();
+    const canManage = role === 'ADMIN' || role === 'MANAGER';
 
     const [data, setData] = useState({ content: [], totalElements: 0, totalPages: 0 });
     const [clients, setClients] = useState([]);
@@ -52,7 +58,7 @@ const Orders = () => {
         <div className="page">
             <div className="page-header">
                 <h1>Orders</h1>
-                {canManage(role) && (
+                {canManage && (
                     <button className="btn" onClick={() => navigate('/orders/new')}>+ New Order</button>
                 )}
             </div>

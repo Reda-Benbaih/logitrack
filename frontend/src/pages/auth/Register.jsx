@@ -4,8 +4,9 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useNavigate, Link } from 'react-router-dom';
 import API from '../../api/axiosInstance';
-import { ROLES } from '../../utils/roles';
 import './Auth.css';
+
+const ROLES = ['ADMIN', 'MANAGER', 'AGENT'];
 
 const schema = yup.object().shape({
     nom: yup.string().required('Last name is required'),

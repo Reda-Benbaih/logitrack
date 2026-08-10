@@ -4,9 +4,10 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import API from '../../api/axiosInstance';
-import { ROLES } from '../../utils/roles';
 import Loader from '../../components/common/Loader';
 import './UserForm.css';
+
+const ROLES = ['ADMIN', 'MANAGER', 'AGENT'];
 
 const buildSchema = (isEdit) => yup.object().shape({
     nom: yup.string().required('Last name is required'),

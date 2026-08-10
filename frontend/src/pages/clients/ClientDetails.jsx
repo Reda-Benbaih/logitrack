@@ -2,15 +2,22 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import API from '../../api/axiosInstance';
 import { useAuth } from '../../context/AuthContext';
-import { canManage, canDelete, statusBadgeClass } from '../../utils/roles';
 import Loader from '../../components/common/Loader';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import './ClientDetails.css';
+
+const statusBadgeClass = (status) => {
+    if (status === 'EXPEDIEE') return 'badge badge-shipped';
+    if (status === 'LIVREE') return 'badge badge-delivered';
+    return 'badge badge-pending';
+};
 
 const ClientDetails = () => {
     const { id } = useParams();
     const { role } = useAuth();
     const navigate = useNavigate();
+    const canManage = role === 'ADMIN' || role === 'MANAGER';
+    const canDelete = role === 'ADMIN';
 
     const [client, setClient] = useState(null);
     const [orders, setOrders] = useState([]);
@@ -45,8 +52,8 @@ const ClientDetails = () => {
                 <h1>{client.name}</h1>
                 <div className="client-detail-actions">
                     <Link className="btn btn-secondary" to="/clients">Back</Link>
-                    {canManage(role) && <Link className="btn" to={`/clients/${id}/edit`}>Edit</Link>}
-                    {canDelete(role) && <button className="btn btn-danger" onClick={() => setConfirmOpen(true)}>Delete</button>}
+                    {canManage && <Link className="btn" to={`/clients/${id}/edit`}>Edit</Link>}
+                    {canDelete && <button className="btn btn-danger" onClick={() => setConfirmOpen(true)}>Delete</button>}
                 </div>
             </div>
 

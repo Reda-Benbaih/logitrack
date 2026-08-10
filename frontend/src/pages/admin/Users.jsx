@@ -1,11 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import API from '../../api/axiosInstance';
-import { roleBadgeClass } from '../../utils/roles';
 import Loader from '../../components/common/Loader';
 import Pagination from '../../components/common/Pagination';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import './Users.css';
+
+const roleBadgeClass = (role) => {
+    if (role === 'ADMIN') return 'badge badge-admin';
+    if (role === 'MANAGER') return 'badge badge-manager';
+    return 'badge badge-agent';
+};
 
 const Users = () => {
     const navigate = useNavigate();

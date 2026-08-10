@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import API from '../../api/axiosInstance';
 import { useAuth } from '../../context/AuthContext';
-import { canManage, canDelete } from '../../utils/roles';
 import Loader from '../../components/common/Loader';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import './ProductDetails.css';
@@ -11,6 +10,8 @@ const ProductDetails = () => {
     const { id } = useParams();
     const { role } = useAuth();
     const navigate = useNavigate();
+    const canManage = role === 'ADMIN' || role === 'MANAGER';
+    const canDelete = role === 'ADMIN';
 
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -38,8 +39,8 @@ const ProductDetails = () => {
                 <h1>{product.name}</h1>
                 <div className="product-detail-actions">
                     <Link className="btn btn-secondary" to="/products">Back</Link>
-                    {canManage(role) && <Link className="btn" to={`/products/${id}/edit`}>Edit</Link>}
-                    {canDelete(role) && <button className="btn btn-danger" onClick={() => setConfirmOpen(true)}>Delete</button>}
+                    {canManage && <Link className="btn" to={`/products/${id}/edit`}>Edit</Link>}
+                    {canDelete && <button className="btn btn-danger" onClick={() => setConfirmOpen(true)}>Delete</button>}
                 </div>
             </div>
 

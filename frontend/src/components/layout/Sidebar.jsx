@@ -1,7 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { isAdmin } from '../../utils/roles';
 import './Sidebar.css';
 
 const links = [
@@ -26,7 +25,7 @@ const Sidebar = () => {
                         {link.label}
                     </NavLink>
                 ))}
-                {isAdmin(role) && (
+                {role === 'ADMIN' && (
                     <NavLink to="/users" className={({ isActive }) => 'sidebar-link' + (isActive ? ' active' : '')}>
                         Users
                     </NavLink>

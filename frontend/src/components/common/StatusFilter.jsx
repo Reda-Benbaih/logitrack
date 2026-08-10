@@ -1,6 +1,7 @@
 import React from 'react';
-import { ORDER_STATUSES } from '../../utils/roles';
 import './StatusFilter.css';
+
+const ORDER_STATUSES = ['EN_ATTENTE', 'EXPEDIEE', 'LIVREE'];
 
 const StatusFilter = ({ value, onChange }) => {
     return (

@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import API from '../../api/axiosInstance';
 import { useAuth } from '../../context/AuthContext';
-import { canManage, canDelete } from '../../utils/roles';
 import Loader from '../../components/common/Loader';
 import Pagination from '../../components/common/Pagination';
 import SearchBar from '../../components/common/SearchBar';
@@ -12,6 +11,8 @@ import './Products.css';
 const Products = () => {
     const { role } = useAuth();
     const navigate = useNavigate();
+    const canManage = role === 'ADMIN' || role === 'MANAGER';
+    const canDelete = role === 'ADMIN';
 
     const [data, setData] = useState({ content: [], totalElements: 0, totalPages: 0 });
     const [loading, setLoading] = useState(true);
@@ -68,7 +69,7 @@ const Products = () => {
         <div className="page">
             <div className="page-header">
                 <h1>Products</h1>
-                {canManage(role) && (
+                {canManage && (
                     <button className="btn" onClick={() => navigate('/products/new')}>+ Add Product</button>
                 )}
             </div>
@@ -113,10 +114,10 @@ const Products = () => {
                                     </td>
                                     <td className="products-actions">
                                         <Link className="btn btn-secondary btn-sm" to={`/products/${product.id}`}>View</Link>
-                                        {canManage(role) && (
+                                        {canManage && (
                                             <Link className="btn btn-secondary btn-sm" to={`/products/${product.id}/edit`}>Edit</Link>
                                         )}
-                                        {canDelete(role) && (
+                                        {canDelete && (
                                             <button className="btn btn-danger btn-sm" onClick={() => setDeleteId(product.id)}>Delete</button>
                                         )}
                                     </td>

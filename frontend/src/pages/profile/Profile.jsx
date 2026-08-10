@@ -1,7 +1,12 @@
 import React from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { roleBadgeClass } from '../../utils/roles';
 import './Profile.css';
+
+const roleBadgeClass = (role) => {
+    if (role === 'ADMIN') return 'badge badge-admin';
+    if (role === 'MANAGER') return 'badge badge-manager';
+    return 'badge badge-agent';
+};
 
 const Profile = () => {
     const { user, role } = useAuth();

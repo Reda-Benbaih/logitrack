@@ -2,24 +2,31 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import API from '../../api/axiosInstance';
 import { useAuth } from '../../context/AuthContext';
-import { canViewStats, isAdmin, statusBadgeClass } from '../../utils/roles';
 import DashboardCard from '../../components/common/DashboardCard';
 import Loader from '../../components/common/Loader';
 import './Dashboard.css';
 
+const statusBadgeClass = (status) => {
+    if (status === 'EXPEDIEE') return 'badge badge-shipped';
+    if (status === 'LIVREE') return 'badge badge-delivered';
+    return 'badge badge-pending';
+};
+
 const Dashboard = () => {
     const { user, role } = useAuth();
+    const canViewStats = role === 'ADMIN' || role === 'MANAGER';
+    const isAdmin = role === 'ADMIN';
     const [stats, setStats] = useState(null);
-    const [loading, setLoading] = useState(canViewStats(role));
+    const [loading, setLoading] = useState(canViewStats);
 
     useEffect(() => {
-        if (canViewStats(role)) {
+        if (canViewStats) {
             API.get('/statistics')
                 .then((res) => setStats(res.data))
                 .catch((err) => alert(err.response?.data || 'Failed to load statistics'))
                 .finally(() => setLoading(false));
         }
-    }, [role]);
+    }, [role, canViewStats]);
 
     return (
         <div className="page">
@@ -28,7 +35,7 @@ const Dashboard = () => {
             </div>
             <p className="text-muted section">Logged in as <strong>{user?.email}</strong> — role: {role}</p>
 
-            {canViewStats(role) && (
+            {canViewStats && (
                 loading ? (
                     <Loader label="Loading statistics..." />
                 ) : stats && (
@@ -109,7 +116,7 @@ const Dashboard = () => {
                     <p>Track purchase orders and delivery status.</p>
                     <Link className="btn btn-secondary btn-sm" to="/orders">View Orders</Link>
                 </div>
-                {isAdmin(role) && (
+                {isAdmin && (
                     <div className="dashboard-nav-card">
                         <h3>Users</h3>
                         <p>Manage application users and roles.</p>

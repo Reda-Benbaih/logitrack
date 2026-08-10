@@ -2,13 +2,21 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import API from '../../api/axiosInstance';
 import { useAuth } from '../../context/AuthContext';
-import { canManage, statusBadgeClass, ORDER_STATUSES } from '../../utils/roles';
 import Loader from '../../components/common/Loader';
 import './OrderDetails.css';
+
+const ORDER_STATUSES = ['EN_ATTENTE', 'EXPEDIEE', 'LIVREE'];
+
+const statusBadgeClass = (status) => {
+    if (status === 'EXPEDIEE') return 'badge badge-shipped';
+    if (status === 'LIVREE') return 'badge badge-delivered';
+    return 'badge badge-pending';
+};
 
 const OrderDetails = () => {
     const { id } = useParams();
     const { role } = useAuth();
+    const canManage = role === 'ADMIN' || role === 'MANAGER';
 
     const [order, setOrder] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -25,7 +33,7 @@ const OrderDetails = () => {
 
     useEffect(() => {
         fetchOrder();
-        if (canManage(role)) {
+        if (canManage) {
             API.get('/products', { params: { size: 200, sortBy: 'name' } }).then((res) => setProducts(res.data.content));
         }
     }, [id]);
@@ -97,7 +105,7 @@ const OrderDetails = () => {
                 </table>
             </div>
 
-            {canManage(role) && (
+            {canManage && (
                 <div className="section">
                     <h3>Add a product to this order</h3>
                     <form className="add-line-form" onSubmit={handleAddLine}>

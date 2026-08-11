@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import API from '../../api/axiosInstance';
 import { useAuth } from '../../context/AuthContext';
-import Loader from '../../components/common/Loader';
 import Pagination from '../../components/common/Pagination';
 import SearchBar from '../../components/common/SearchBar';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
@@ -68,7 +67,7 @@ const Clients = () => {
             </div>
 
             {loading ? (
-                <Loader label="Loading clients..." />
+                <p className="text-muted">Loading clients...</p>
             ) : data.content.length === 0 ? (
                 <div className="empty-state">No clients found.</div>
             ) : (

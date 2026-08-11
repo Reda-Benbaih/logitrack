@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import API from '../../api/axiosInstance';
 import { useAuth } from '../../context/AuthContext';
-import Loader from '../../components/common/Loader';
 import './OrderDetails.css';
 
 const ORDER_STATUSES = ['EN_ATTENTE', 'EXPEDIEE', 'LIVREE'];
@@ -56,7 +55,7 @@ const OrderDetails = () => {
             .catch((err) => alert(err.response?.data || 'Failed to add product'));
     };
 
-    if (loading) return <div className="page"><Loader label="Loading order..." /></div>;
+    if (loading) return <div className="page">Loading order...</div>;
     if (!order) return <div className="page">Order not found.</div>;
 
     return (

@@ -4,7 +4,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import API from '../../api/axiosInstance';
-import Loader from '../../components/common/Loader';
 import './ClientForm.css';
 
 const schema = yup.object().shape({
@@ -39,7 +38,7 @@ const ClientForm = () => {
             .catch((err) => alert(err.response?.data || 'Failed to save client'));
     };
 
-    if (loading) return <div className="page"><Loader label="Loading client..." /></div>;
+    if (loading) return <div className="page">Loading client...</div>;
 
     return (
         <div className="page">

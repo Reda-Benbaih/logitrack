@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import API from '../../api/axiosInstance';
-import Loader from '../../components/common/Loader';
 import Pagination from '../../components/common/Pagination';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import './Users.css';
@@ -61,7 +60,7 @@ const Users = () => {
             </div>
 
             {loading ? (
-                <Loader label="Loading users..." />
+                <p className="text-muted">Loading users...</p>
             ) : data.content.length === 0 ? (
                 <div className="empty-state">No users found.</div>
             ) : (

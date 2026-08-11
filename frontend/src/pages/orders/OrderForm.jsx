@@ -4,7 +4,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useNavigate, Link } from 'react-router-dom';
 import API from '../../api/axiosInstance';
-import Loader from '../../components/common/Loader';
 import './OrderForm.css';
 
 const schema = yup.object().shape({
@@ -56,7 +55,7 @@ const OrderForm = () => {
             .catch((err) => alert(err.response?.data || 'Failed to create order'));
     };
 
-    if (loading) return <div className="page"><Loader label="Loading..." /></div>;
+    if (loading) return <div className="page">Loading...</div>;
 
     return (
         <div className="page">

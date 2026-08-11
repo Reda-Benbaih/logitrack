@@ -4,7 +4,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import API from '../../api/axiosInstance';
-import Loader from '../../components/common/Loader';
 import './UserForm.css';
 
 const ROLES = ['ADMIN', 'MANAGER', 'AGENT'];
@@ -48,7 +47,7 @@ const UserForm = () => {
             .catch((err) => alert(err.response?.data || 'Failed to save user'));
     };
 
-    if (loading) return <div className="page"><Loader label="Loading user..." /></div>;
+    if (loading) return <div className="page">Loading user...</div>;
 
     return (
         <div className="page">

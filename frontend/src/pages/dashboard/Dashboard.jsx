@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import API from '../../api/axiosInstance';
 import { useAuth } from '../../context/AuthContext';
 import DashboardCard from '../../components/common/DashboardCard';
-import Loader from '../../components/common/Loader';
 import './Dashboard.css';
 
 const statusBadgeClass = (status) => {
@@ -37,7 +36,7 @@ const Dashboard = () => {
 
             {canViewStats && (
                 loading ? (
-                    <Loader label="Loading statistics..." />
+                    <p className="text-muted">Loading statistics...</p>
                 ) : stats && (
                     <>
                         <div className="grid grid-cols-3 section">

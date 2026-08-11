@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import API from '../../api/axiosInstance';
 import { useAuth } from '../../context/AuthContext';
-import Loader from '../../components/common/Loader';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import './ClientDetails.css';
 
@@ -43,7 +42,7 @@ const ClientDetails = () => {
             .catch((err) => alert(err.response?.data || 'Failed to delete client'));
     };
 
-    if (loading) return <div className="page"><Loader label="Loading client..." /></div>;
+    if (loading) return <div className="page">Loading client...</div>;
     if (!client) return <div className="page">Client not found.</div>;
 
     return (

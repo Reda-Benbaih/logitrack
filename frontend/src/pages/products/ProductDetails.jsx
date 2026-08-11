@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import API from '../../api/axiosInstance';
 import { useAuth } from '../../context/AuthContext';
-import Loader from '../../components/common/Loader';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import './ProductDetails.css';
 
@@ -30,7 +29,7 @@ const ProductDetails = () => {
             .catch((err) => alert(err.response?.data || 'Failed to delete product'));
     };
 
-    if (loading) return <div className="page"><Loader label="Loading product..." /></div>;
+    if (loading) return <div className="page">Loading product...</div>;
     if (!product) return <div className="page">Product not found.</div>;
 
     return (

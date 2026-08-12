@@ -123,4 +123,4 @@ All list endpoints accept `page`, `size`, `sortBy`, and `direction` query parame
 
 ## Author
 
-Reda Benbaih — ENAA, Brief Jury Blanc N°2, Java 2026.
+Reda Benbaih.

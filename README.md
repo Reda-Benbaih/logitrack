@@ -5,6 +5,11 @@ clients, products, and orders through a REST API secured with Spring Security an
 consumed by a React single-page application. Access to every feature is controlled by
 role — **ADMIN**, **MANAGER**, **AGENT** — enforced on both the backend and the frontend.
 
+<p align="center">
+  <img src="demonstration/01-login.png" alt="Login page" width="49%">
+  <img src="demonstration/03-dashboard.png" alt="Dashboard" width="49%">
+</p>
+
 ## Features
 
 - JWT authentication (register / login), stateless sessions, BCrypt password hashing
